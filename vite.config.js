@@ -16,7 +16,7 @@ export default defineConfig(({ command, mode }) => {
 
     let iAssetFile = 0, iChunkFile = 0, iEntryFile = 0;
 
-    console.log(path.join(__dirname, 'public'), command, mode);
+    console.log(path.join(import.meta.dirname, 'public'), command, mode);
 
     // Load env file based on `mode` in the current working directory.
     // Set the third parameter to '' to load all env regardless of the `VITE_` prefix.
@@ -79,7 +79,7 @@ export default defineConfig(({ command, mode }) => {
                 global: 'window',
                 ...objDefine
             },
-            root: path.resolve(__dirname, 'src'),
+            root: path.resolve(import.meta.dirname, 'src'),
             base: objEnv.APP_ENV === 'devel' ? '/' : '/' + objEnv.VITE_OUTDIR,
             plugins: [
                 liveReload([
@@ -87,10 +87,10 @@ export default defineConfig(({ command, mode }) => {
                     // Edit live reload PATHs according to your source code.
 
                     // PATH for all PHP files in public folder.
-                    __dirname + '/public/**/*.php',
+                    import.meta.dirname + '/public/**/*.php',
 
                     // PATH for all PHP files in src/view folder.
-                    __dirname + '/src/view/**/*.php',
+                    import.meta.dirname + '/src/view/**/*.php',
 
                 ]),
                 viteStaticCopy({
@@ -98,27 +98,27 @@ export default defineConfig(({ command, mode }) => {
                     targets: [
                         {
                             src: 'template/libs',
-                            dest: 'assets/template'
+                            dest: 'assets'
                         },
                         {
                             src: 'template/js',
-                            dest: 'assets/template'
+                            dest: 'assets'
                         },
                         {
                             src: 'template/css',
-                            dest: 'assets/template'
+                            dest: 'assets'
                         },
                         {
                             src: 'template/fonts',
-                            dest: 'assets/template'
+                            dest: 'assets'
                         },
                         {
                             src: 'template/images',
-                            dest: 'assets/template'
+                            dest: 'assets'
                         },
                         {
                             src: 'template/data',
-                            dest: 'assets/template'
+                            dest: 'assets'
                         }
                     ]
                 }),
@@ -126,13 +126,13 @@ export default defineConfig(({ command, mode }) => {
             build: {
                 manifest: true,
                 assetsInlineLimit: 0,
-                outDir: path.resolve(__dirname, 'public/' + objEnv.VITE_OUTDIR),
+                outDir: path.resolve(import.meta.dirname, 'public/' + objEnv.VITE_OUTDIR),
                 emptyOutDir: true,
                 rollupOptions: {
                     input: [
-                        path.resolve(__dirname, 'src/' + objEnv.VITE_ENTRY),
+                        path.resolve(import.meta.dirname, 'src/' + objEnv.VITE_ENTRY),
 
-                        path.resolve(__dirname, 'src/js/vitejs.js')
+                        path.resolve(import.meta.dirname, 'src/js/vitejs.js')
                     ],
                     output: {
                         assetFileNames: (mixAssetInfo) => {
@@ -179,7 +179,7 @@ export default defineConfig(({ command, mode }) => {
             },
             resolve: {
                 alias: {
-                    '@': path.resolve(__dirname, 'src'),
+                    '@': path.resolve(import.meta.dirname, 'src'),
                 }
             }
         };

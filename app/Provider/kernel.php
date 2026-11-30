@@ -6,7 +6,7 @@ use
     Slim\App,
 
     App\Provider\View\View_Provider,
-    App\Provider\View\DB_Provider;
+    App\Provider\DB\DB_Provider;
 
 return function (App $aApp) {
 
@@ -22,9 +22,9 @@ return function (App $aApp) {
 
     $cContainer -> set('db', function(App $aApp, ContainerInterface $ciContainer) {
 
-        $vView = new View_Provider($ciContainer);
+        $dpDB = new DB_Provider($ciContainer);
 
-        return $vView -> setDB();
+        return $dpDB -> setDB();
 
     });
 

@@ -19,6 +19,9 @@ class Phrases_Controller {
 
         $this -> ciContainer = $ciContainer;
 
+        // The phrases file only exists with the TXT driver (with MySQL 'db' is an Eloquent manager, not an array).
+        if ($this -> ciContainer -> get('config')['db']['driver'] != 'txt') return;
+
         $aDB = $this -> ciContainer -> get('db');
 
         $this -> strName = $aDB['filename'];

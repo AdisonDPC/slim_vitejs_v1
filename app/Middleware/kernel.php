@@ -4,6 +4,7 @@ use
     Psr\Container\ContainerInterface,
 
     Slim\App,
+    Slim\Exception\HttpException,
 
     App\Middleware\DB\DB_Middleware,
     App\Middleware\View\View_Middleware,
@@ -34,8 +35,21 @@ return function (App $aApp) {
     if ($bDebug) {
         $strType = $aConfig['exception']['renderer']['type'];
 
-        if ($strType === 'whoops')
+        if ($strType === 'whoops') {
+            // HTTP errors (404, 405...) keep their status code and use the app error pages; any other
+            // exception is re-thrown so that Whoops (outer middleware) keeps showing it.
+            $emError = $aApp -> addErrorMiddleware($bDebug, true, true);
+
+            $emError -> setErrorHandler(HttpException::class, function (...$aArgs) use (&$emError) {
+                return ($emError -> getDefaultErrorHandler())(...$aArgs);
+            }, true);
+
+            $emError -> setErrorHandler(Throwable::class, function ($rRequest, Throwable $te) {
+                throw $te;
+            }, true);
+
             (new Whoops_Middleware($aApp)) -> setWhoops($aApp);
+        }
         else
             // Handle exceptions | Add Error Middleware.
             $emError = $aApp -> addErrorMiddleware($bDebug, true, true);

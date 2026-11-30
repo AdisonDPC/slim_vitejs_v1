@@ -1,20 +1,21 @@
 {
     "name": "slim/test",
     "description": "The Slim Framework.",
+    "license": "MIT",
     "version": "1.0.0",
     "require": {
-        "slim/slim": "4.*",
-        "slim/psr7": "^1.6",
-        "nyholm/psr7": "^1.8",
-        "nyholm/psr7-server": "^1.0",
-        "guzzlehttp/psr7": "^2",
-        "slim/twig-view": "^3.3",
-        "kint-php/kint": "^5.0",
-        "php-di/slim-bridge": "^3.4",
-        "illuminate/database": "^10.17",
-        "vlucas/phpdotenv": "^5.5",
-        "slim/php-view": "^3.2",
-        "zeuxisoo/slim-whoops": "^0.7.3"
+        "slim/slim": "^4",
+        "slim/psr7": "^1",
+        "nyholm/psr7": "^1",
+        "nyholm/psr7-server": "^1",
+        "guzzlehttp/psr7": "^3",
+        "slim/twig-view": "^3",
+        "kint-php/kint": "^6",
+        "php-di/slim-bridge": "^3",
+        "illuminate/database": "^13",
+        "vlucas/phpdotenv": "^5",
+        "slim/php-view": "^3",
+        "zeuxisoo/slim-whoops": "^0.7"
     },
     "autoload": {
         "psr-4": {

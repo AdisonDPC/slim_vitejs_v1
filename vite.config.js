@@ -4,6 +4,17 @@ import { viteStaticCopy } from 'vite-plugin-static-copy';
 import liveReload from 'vite-plugin-live-reload';
 
 import path from 'path';
+import fs from 'fs';
+
+// vite-plugin-static-copy fails the whole build when a source folder is missing (for example
+// template folders that are not in the repository): copy only the targets that exist.
+const funcExistingTargets = (aTargets, strRoot) => aTargets.filter((objTarget) => {
+    const bExists = fs.existsSync(path.resolve(strRoot, objTarget.src));
+
+    if (!bExists) console.warn(`[vite-plugin-static-copy] Skipped, source not found: ${objTarget.src}`);
+
+    return bExists;
+});
 
 // COMMAND
 //      BUILD 
@@ -13,8 +24,6 @@ import path from 'path';
 //          npm run dev -- --host 0.0.0.0
 
 export default defineConfig(({ command, mode }) => {
-
-    let iAssetFile = 0, iChunkFile = 0, iEntryFile = 0;
 
     console.log(path.join(import.meta.dirname, 'public'), command, mode);
 
@@ -94,33 +103,38 @@ export default defineConfig(({ command, mode }) => {
 
                 ]),
                 viteStaticCopy({
-                    structured: false,
-                    targets: [
+                    targets: funcExistingTargets([
                         {
                             src: 'template/libs',
-                            dest: 'assets'
+                            dest: 'assets',
+                            rename: { stripBase: 1 }
                         },
                         {
                             src: 'template/js',
-                            dest: 'assets'
+                            dest: 'assets',
+                            rename: { stripBase: 1 }
                         },
                         {
                             src: 'template/css',
-                            dest: 'assets'
+                            dest: 'assets',
+                            rename: { stripBase: 1 }
                         },
                         {
                             src: 'template/fonts',
-                            dest: 'assets'
+                            dest: 'assets',
+                            rename: { stripBase: 1 }
                         },
                         {
                             src: 'template/images',
-                            dest: 'assets'
+                            dest: 'assets',
+                            rename: { stripBase: 1 }
                         },
                         {
                             src: 'template/data',
-                            dest: 'assets'
+                            dest: 'assets',
+                            rename: { stripBase: 1 }
                         }
-                    ]
+                    ], path.resolve(import.meta.dirname, 'src'))
                 }),
             ],
             build: {
@@ -128,7 +142,7 @@ export default defineConfig(({ command, mode }) => {
                 assetsInlineLimit: 0,
                 outDir: path.resolve(import.meta.dirname, 'public/' + objEnv.VITE_OUTDIR),
                 emptyOutDir: true,
-                rollupOptions: {
+                rolldownOptions: {
                     input: [
                         path.resolve(import.meta.dirname, 'src/' + objEnv.VITE_ENTRY),
 
@@ -139,42 +153,32 @@ export default defineConfig(({ command, mode }) => {
 
                             // To configure the asset filenames (For media files and stylesheets).
         
-                            // console.log('assetFileNames', iAssetFile, mixAssetInfo);
+                            // console.log('assetFileNames', mixAssetInfo);
         
-                            iAssetFile++;
         
                             if (/\.(css|scss)$/.test(mixAssetInfo.name))
-                                return 'assets/css/asset-[name]-' + iAssetFile + '-[hash][extname]';
-                            return 'assets/img/asset-[name]-' + iAssetFile + '-[hash][extname]';
+                                return 'assets/css/asset-[name]-[hash][extname]';
+                            return 'assets/img/asset-[name]-[hash][extname]';
                         },
                         chunkFileNames: (mixFileInfo) => {
 
                             // To configure the vendor chunk filenames.
         
-                            // console.log('chunkFileNames', iChunkFile, mixFileInfo);
+                            // console.log('chunkFileNames', mixFileInfo);
         
-                            iChunkFile++;
         
-                            return 'assets/js/chunk-[name]-' + iChunkFile + '-[hash].js';
+                            return 'assets/js/chunk-[name]-[hash].js';
                         },
                         entryFileNames: (mixFileInfo) => {
 
                             // to configure the index.js filename (For project files).
         
-                            // console.log('entryFileNames', iEntryFile, mixFileInfo);
+                            // console.log('entryFileNames', mixFileInfo);
         
-                            iEntryFile++;
         
-                            return 'assets/js/entry-[name]-' + iEntryFile + '-[hash].js';
+                            return 'assets/js/entry-[name]-[hash].js';
                         }
                     },
-                }
-            },
-            css: {
-                preprocessorOptions: {
-                    scss: {
-                        api: 'modern'
-                    }
                 }
             },
             resolve: {

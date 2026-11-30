@@ -33,6 +33,16 @@ Multi-project session started from the `I_Offertator_V1` VS Code workspace (sess
 
 **For the user (urgent):** change that password on the server and in the database (it is published) and update it with `bash Shell/Unix/Init.Shell-Env.sh --password`. Pending 5.7 of `Docker/AI`.
 
+### 3. GitHub history cleanup
+
+**User's request:** do the same as in `php_vitejs_v1`: remove the server password and user from the history, without deleting the repository (commit "Update Files 05" already pushed).
+
+**Changes:** on a separate clone, `git filter-repo --replace-text` replaces the real server password and user with `***REMOVED***` in the 13 commits (same messages and dates; `360e459` → `6f23cb3`). The current version is identical (same tree `dbaa70f`). `git push --force-with-lease` to `master` (the first try failed without pushing anything because the short id did not exist in the clone; repeated with the full one). Local folder synced and pruned. Temporary file with the password deleted right away; `git-filter-repo` installed only for this and uninstalled.
+
+**Check:** fresh GitHub clone and local folder without the server password or user in any object (checked without printing them).
+
+**For the user:** change the password anyway; other copies of the repo must be cloned again; optional, ask GitHub Support to purge the cache of the old commits.
+
 - No commit was made.
 
 ---

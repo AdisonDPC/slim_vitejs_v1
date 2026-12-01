@@ -222,13 +222,17 @@ return function (App $aApp) {
             json_decode(file_get_contents($mixDB['path'] . '/' . $mixDB['filename']), false);
 
         $strExtension = $aConfig['view']['provider'] == 'php-view' ? 'php' : 'twig';
-            
+
+        // The images live in src/image/static/pokemon (Vite from src/, or public/build from the manifest).
+        $cViteJS = Tool_ViteJS::mtdFromEnvironment($_ENV);
+
         return $this -> get('view') -> render($rResponse, 'pokemons.' . $strExtension, [
             'aPage' =>  [
                 'strTitle' => 'Welcome - Slim + (Twig | PHP - View)',
                 'strDescription' => 'Welcome to the oficial page Slim + (Twig | PHP - View).',
                 'strType' => 'Closure',
-                'strDriver' => $aConfig['db']['driver']
+                'strDriver' => $aConfig['db']['driver'],
+                'cViteJS' => $cViteJS
             ],
             'aPokemons' => $aData
         ]);
@@ -247,16 +251,7 @@ return function (App $aApp) {
 
         $aEnvironment = $_ENV;
 
-        $cViteJS = new Tool_ViteJS(
-            $aEnvironment['VITE_SERVER_ORIGIN_URL'], 
-            $aEnvironment['VITE_SERVER_ORIGIN_PORT'], 
-            $aEnvironment['VITE_ENTRY'], 
-            $aEnvironment['VITE_OUTDIR'], 
-            null, 
-            null, 
-            $aEnvironment['APP_ENV'], 
-            $aEnvironment['APP_ENV'] == 'devel'
-        );
+        $cViteJS = Tool_ViteJS::mtdFromEnvironment($aEnvironment);
 
         return $this -> get('view') -> render($rResponse, 'vitejs.php', [
             'aPage' =>  [

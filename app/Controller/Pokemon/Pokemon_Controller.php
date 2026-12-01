@@ -8,7 +8,9 @@ use
     Psr\Http\Message\ServerRequestInterface as Request,
     Psr\Http\Message\ResponseInterface as Response,
 
-    App\Model\Pokemon\Pokemon_Model;
+    App\Model\Pokemon\Pokemon_Model,
+
+    App\Tool\Tool_ViteJS;
 
 class Pokemon_Controller {
 
@@ -30,12 +32,16 @@ class Pokemon_Controller {
 
         $strExtension = $aConfig['view']['provider'] == 'php-view' ? 'php' : 'twig';
 
+        // The images live in src/image/static/pokemon (Vite from src/, or public/build from the manifest).
+        $cViteJS = Tool_ViteJS::mtdFromEnvironment($_ENV);
+
         return $this -> ciContainer -> get('view') -> render($rResponse, 'pokemons.' . $strExtension, [
             'aPage' =>  [
                 'strTitle' => 'Welcome - Slim + (Twig | PHP - View)',
                 'strDescription' => 'Welcome to the oficial page Slim + (Twig | PHP - View).',
                 'strType' => 'Controller',
-                'strDriver' => $aConfig['db']['driver']
+                'strDriver' => $aConfig['db']['driver'],
+                'cViteJS' => $cViteJS
             ],
             'aPokemons' => $aData
         ]);

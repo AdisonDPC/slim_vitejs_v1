@@ -43,6 +43,10 @@ Sesión multiproyecto iniciada desde el workspace de VS Code de `I_Offertator_V1
 
 **Para el usuario:** cambiar la contraseña igualmente; otras copias del repo deben volver a clonarse; opcional, pedir a GitHub Support la purga de la caché de los commits antiguos.
 
+### 4. README: enlace a la bitácora
+
+**Cambios:** el enlace del registro de cambios del `README.md` apuntaba a la bitácora V1.1.0; ahora a la V1.2.0 (detectado al revisar `Slim_Test_V1`).
+
 - No se hizo ningún commit.
 
 ---

@@ -106,33 +106,27 @@ export default defineConfig(({ command, mode }) => {
                     targets: funcExistingTargets([
                         {
                             src: 'template/libs',
-                            dest: 'assets',
-                            rename: { stripBase: 1 }
+                            dest: 'assets'
                         },
                         {
                             src: 'template/js',
-                            dest: 'assets',
-                            rename: { stripBase: 1 }
+                            dest: 'assets'
                         },
                         {
                             src: 'template/css',
-                            dest: 'assets',
-                            rename: { stripBase: 1 }
+                            dest: 'assets'
                         },
                         {
                             src: 'template/fonts',
-                            dest: 'assets',
-                            rename: { stripBase: 1 }
+                            dest: 'assets'
                         },
                         {
                             src: 'template/images',
-                            dest: 'assets',
-                            rename: { stripBase: 1 }
+                            dest: 'assets'
                         },
                         {
                             src: 'template/data',
-                            dest: 'assets',
-                            rename: { stripBase: 1 }
+                            dest: 'assets'
                         }
                     ], path.resolve(import.meta.dirname, 'src'))
                 }),

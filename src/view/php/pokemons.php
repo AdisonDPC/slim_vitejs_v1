@@ -18,7 +18,7 @@
             <div>
                 <span><?= $pPokemon -> name; ?></span>
                 <span> => </span>
-                <img src="<?= '/assets/img/' . str_pad($pPokemon -> id, 3, '0', STR_PAD_LEFT) . '.png'; ?>" alt="<?= $pPokemon -> name; ?>" width="50" height="50">
+                <img src="<?= $aPage['cViteJS'] -> mtdAssetURL('image/static/pokemon/' . str_pad($pPokemon -> id, 3, '0', STR_PAD_LEFT) . '.png'); ?>" alt="<?= $pPokemon -> name; ?>" width="50" height="50">
             </div>
         <?php } ?>
 

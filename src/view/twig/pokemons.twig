@@ -19,7 +19,7 @@
         <div>
           <span>{{ pPokemon.name }}</span>
           <span> => </span>
-          <img src="/assets/img/{{ '%03d' | format(pPokemon.id) }}.png" alt="{{ pPokemon.name }}" width="50" height="50">
+          <img src="{{ aPage.cViteJS.mtdAssetURL('image/static/pokemon/' ~ ('%03d' | format(pPokemon.id)) ~ '.png') }}" alt="{{ pPokemon.name }}" width="50" height="50">
         </div>
 
       {% endfor %}

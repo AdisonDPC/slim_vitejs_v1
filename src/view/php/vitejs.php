@@ -13,7 +13,10 @@ $strDomain = $cViteJS -> mtdGetHost() . ':' . $cViteJS -> mtdGetPort();
 $strImageViteJS = $cViteJS -> mtdAssetURL('image/dynamic/vite.svg');
 $strImagePHP = $cViteJS -> mtdAssetURL('image/static/php.svg');
 
-d($aPage['aEnvironment'], $cViteJS -> mtdGetProperties(), $cViteJS -> mtdManifest());
+// Never dump the environment: it holds the database credentials and would print them in the page.
+// d($aPage['aEnvironment'], $cViteJS -> mtdGetProperties(), $cViteJS -> mtdManifest());
+
+d($cViteJS -> mtdGetProperties(), $cViteJS -> mtdManifest());
 
 $cViteJS -> mtdSetEntry('js/vitejs.js'); 
 

@@ -43,6 +43,10 @@ Multi-project session started from the `I_Offertator_V1` VS Code workspace (sess
 
 **For the user:** change the password anyway; other copies of the repo must be cloned again; optional, ask GitHub Support to purge the cache of the old commits.
 
+### 4. README: log link
+
+**Changes:** the change log link of `README.md` pointed to the V1.1.0 log; now to V1.2.0 (found while reviewing `Slim_Test_V1`).
+
 - No commit was made.
 
 ---

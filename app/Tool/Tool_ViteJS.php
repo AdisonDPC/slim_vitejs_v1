@@ -46,7 +46,8 @@ class Tool_ViteJS {
         $strBaseURL,
         $strBasePATH,
         $strEnvironment,
-        $bServerIsRunning;
+        $bServerIsRunning,
+        $aManifestCache = [];
 
     public function __construct ($strHost = null, $iPort = null, $mixEntries = null, $strOutDir = null, $strBaseURL = null, $strBasePATH = null, $strEnvironment = null, $bServerIsRunning = null) {
 
@@ -64,9 +65,31 @@ class Tool_ViteJS {
 
     }
 
+    // Builds the object from the .env values (VITE_* and APP_ENV). The Vite server only counts as
+    // running in "devel" AND when its port (VITE_SERVER_PORT, inside this same container) accepts
+    // connections; otherwise the pages fall back to the compiled files of public/build.
+
+    public static function mtdFromEnvironment ($aEnvironment, $mixEntries = null) {
+
+        $bViteIsRunning = ($aEnvironment['APP_ENV'] ?? '') === self::VITE_ENVIRONMENT &&
+            self::mtdPortIsOpen('127.0.0.1', $aEnvironment['VITE_SERVER_PORT'] ?? 3000);
+
+        return new static(
+            $aEnvironment['VITE_SERVER_ORIGIN_URL'],
+            $aEnvironment['VITE_SERVER_ORIGIN_PORT'],
+            $mixEntries ?? $aEnvironment['VITE_ENTRY'],
+            $aEnvironment['VITE_OUTDIR'],
+            null,
+            null,
+            $aEnvironment['APP_ENV'],
+            $bViteIsRunning
+        );
+
+    }
+
     public function mtdGetHost () { return $this -> strHost; }
     public function mtdGetPort () { return $this -> iPort; }
-    public function mtdGetEntry () { return $this -> strEntry; }
+    public function mtdGetEntry () { return $this -> aEntries; }
     public function mtdGetOutDir () { return $this -> strOutDir; }
     public function mtdGetBaseURL () { return $this -> strBaseURL; }
     public function mtdGetBasePATH () { return $this -> strBasePATH; }
@@ -107,7 +130,9 @@ class Tool_ViteJS {
     public function mtdSetEnvironment ($strEnvironment = null) { $this -> strEnvironment = $strEnvironment ?? self::VITE_ENVIRONMENT; }
     public function mtdSetServerIsRunning ($bServerIsRunning = null) { $this -> bServerIsRunning = $bServerIsRunning ?? self::VITE_SERVER_IS_RUNNING; }
 
-    public function mtdSetProperties ($strHost = null, $iPort = null, $mixEntries = null, $strOutDir = null, $strBaseURL = null, $strBasePATH = null, $bServerIsRunning = null) {
+    // Same parameter order as the constructor ($strEnvironment was used but never received).
+
+    public function mtdSetProperties ($strHost = null, $iPort = null, $mixEntries = null, $strOutDir = null, $strBaseURL = null, $strBasePATH = null, $strEnvironment = null, $bServerIsRunning = null) {
 
         $this -> strHost = $strHost ?? self::VITE_HOST;
         $this -> iPort = $iPort ?? self::VITE_PORT;
@@ -150,12 +175,12 @@ class Tool_ViteJS {
     // it will fallback to load the production files from manifest
     // so you still navigate your site as you intended.
 
-    protected function mtdEntryExists () {
+    protected function mtdEntryExists ($strEntry) {
 
-        if (isset($this -> bServerIsRunning)) 
+        if (isset($this -> bServerIsRunning))
             return $this -> bServerIsRunning;
-        
-        $hHandle = curl_init($this -> mtdHost() . '/' . $this -> strEntry);
+
+        $hHandle = curl_init($this -> mtdHost() . '/' . $strEntry);
         
         curl_setopt($hHandle, CURLOPT_RETURNTRANSFER, true);
         curl_setopt($hHandle, CURLOPT_NOBODY, true);
@@ -184,11 +209,35 @@ class Tool_ViteJS {
 
     }
 
+    // Checks whether a TCP port accepts connections (for example the Vite dev server inside the
+    // same container), without waiting more than the given timeout.
+
+    public static function mtdPortIsOpen ($strHost, $iPort, $fTimeout = 0.2) {
+
+        $hSocket = @fsockopen($strHost, (int) $iPort, $iErrorCode, $strErrorMessage, $fTimeout);
+
+        if (!$hSocket) return false;
+
+        fclose($hSocket);
+
+        return true;
+
+    }
+
+    // Vite >= 5 writes the manifest in <outDir>/.vite/manifest.json. Without a build there is no
+    // manifest: return an empty one instead of a PHP warning.
+
+    // The manifest is read once per object and path (a page can ask for more than 1000 assets).
+
     public function mtdManifest () {
 
-        $mixContent = file_get_contents($this -> strBasePATH . '/' . $this -> strOutDir  . '/.vite/manifest.json');
+        $strPATH = $this -> strBasePATH . '/' . $this -> strOutDir  . '/.vite/manifest.json';
 
-        return $mixContent ? json_decode($mixContent, true) : [];
+        if (isset($this -> aManifestCache[ $strPATH ])) return $this -> aManifestCache[ $strPATH ];
+
+        $mixContent = is_file($strPATH) ? file_get_contents($strPATH) : false;
+
+        return $this -> aManifestCache[ $strPATH ] = $mixContent ? (json_decode($mixContent, true) ?: []) : [];
 
     }
 
@@ -200,11 +249,30 @@ class Tool_ViteJS {
 
     }
 
-    public function mtdAssetURL ($strEntry) {
+    // URL of the compiled file of the manifest (public/build), even while Vite is running.
+
+    public function mtdAssetBuildURL ($strEntry) {
 
         $strPATH = $this -> mtdAsset($strEntry);
 
         return $strPATH ? $this -> strBaseURL . '/' . $this -> strOutDir . '/' . $strPATH : '';
+
+    }
+
+    // URL of a source file (relative to src/, for example 'image/static/php.svg'): served by Vite
+    // from src/ while it is running, otherwise the compiled file of the manifest.
+
+    public function mtdAssetURL ($strEntry) {
+
+        return $this -> mtdIsRunning() ? $this -> mtdHost() . '/' . $strEntry : $this -> mtdAssetBuildURL($strEntry);
+
+    }
+
+    // Same as mtdAssetURL() (name used in PHP_ViteJS).
+
+    public function mtdAssetSource ($strEntry) {
+
+        return $this -> mtdAssetURL($strEntry);
 
     }
 
@@ -295,7 +363,7 @@ class Tool_ViteJS {
         $aURLs = [];
 
         foreach ($this -> aEntries as $strEntry)
-            $aURLs[] = $this -> mtdAssetURL($strEntry);
+            $aURLs[] = $this -> mtdAssetBuildURL($strEntry);
 
         return $aURLs;
 
@@ -316,17 +384,18 @@ class Tool_ViteJS {
 
         $strOut = '';
 
-        $strPATH = $this -> mtdJSPATH();
+        // mtdJSPATH() returns one path per entry.
 
-        if (file_exists($strPATH)) {
-            $mixContent = file_get_contents($strPATH);
+        foreach ($this -> mtdJSPATH() as $strPATH)
+            if ($strPATH && file_exists($strPATH)) {
+                $mixContent = file_get_contents($strPATH);
 
-            // Don't output if empty.
-            // Empty scripts may have a line break.
+                // Don't output if empty.
+                // Empty scripts may have a line break.
 
-            if ($mixContent && $mixContent !== "\n")
-                $strOut .= '<script>' . $mixContent . '</script>';
-        }
+                if ($mixContent && $mixContent !== "\n")
+                    $strOut .= '<script>' . $mixContent . '</script>';
+            }
 
         return $strOut;
 
@@ -360,7 +429,7 @@ class Tool_ViteJS {
 
         foreach ($this -> aEntries as $strEntry) {
 
-            $strURL = $this -> mtdIsRunning() ? $this -> mtdHost() . '/' . $strEntry : $this -> mtdAssetURL($strEntry);
+            $strURL = $this -> mtdIsRunning() ? $this -> mtdHost() . '/' . $strEntry : $this -> mtdAssetBuildURL($strEntry);
 
             if (!$strURL) continue;
 
@@ -439,10 +508,10 @@ class Tool_ViteJS {
 
         foreach ($this -> aEntries as $strEntry) {
 
-            $strURL = $this -> mtdAssetURL(str_replace('.js', '-legacy.js', $strEntry));
-            $strPolyfillURL = $this -> mtdAssetURL('vite/legacy-polyfills');
+            $strURL = $this -> mtdAssetBuildURL(str_replace('.js', '-legacy.js', $strEntry));
+            $strPolyfillURL = $this -> mtdAssetBuildURL('vite/legacy-polyfills');
 
-            if (!$strPolyfillURL) $strPolyfillURL = $this -> mtdAssetURL('../vite/legacy-polyfills');
+            if (!$strPolyfillURL) $strPolyfillURL = $this -> mtdAssetBuildURL('../vite/legacy-polyfills');
 
             if (!$strURL || !$strPolyfillURL) continue;
 

@@ -620,21 +620,17 @@
     "src": "image/static/pokemon/151.png"
   },
   "js/app.js": {
-    "file": "assets/js/entry-app-Crfuwj48.js",
+    "file": "assets/js/entry-app-7Rk1RgMM.js",
     "name": "app",
     "src": "js/app.js",
-    "isEntry": true,
-    "css": [
-      "assets/css/asset-app-x1XGuNl0.css"
-    ]
+    "isEntry": true
   },
   "js/vitejs.js": {
-    "file": "assets/js/entry-vitejs-A7gYjscg.js",
+    "file": "assets/js/entry-vitejs-B2MNV8k3.js",
     "name": "vitejs",
     "src": "js/vitejs.js",
     "isEntry": true,
     "imports": [
-      "js/app.js",
       "js/app.js"
     ],
     "css": [
